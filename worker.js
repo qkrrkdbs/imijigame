@@ -481,7 +481,7 @@ function authPlayer(room, playerId, token) {
 }
 
 /* ---------------- Durable Object ---------------- */
-export class GameRoomV2 {
+export class GameRoom {
   constructor(state, env) {
     this.state = state;
     this.env = env;
