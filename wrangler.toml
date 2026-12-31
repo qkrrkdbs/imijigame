@@ -1,4 +1,4 @@
-name = "image-game"
+name = "imijigame"
 main = "worker.js"
 compatibility_date = "2025-12-01"
 workers_dev = true
@@ -10,7 +10,7 @@ run_worker_first = ["/api/*", "/health"]
 not_found_handling = "single-page-application"
 
 [[durable_objects.bindings]]
-name = "image-game"
+name = "imijigame"
 class_name = "GameRoom"
 
 [[migrations]]
