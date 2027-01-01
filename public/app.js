@@ -7,14 +7,6 @@ const AVATARS = [
   { id: 'fox', name: '여우', color: '#FF7A1A' },
 ];
 const AVATAR_MAP = Object.fromEntries(AVATARS.map((a) => [a.id, a]));
-const SUGGESTIONS = [
-  '돈을 가장 잘 모을 것 같은 사람은?',
-  '연예인이 된다면 가장 잘될 것 같은 사람은?',
-  '무인도에 같이 가고 싶은 사람은?',
-  '가장 먼저 결혼할 것 같은 사람은?',
-  '노래방에서 분위기를 가장 잘 띄울 것 같은 사람은?',
-  '가장 늦잠을 많이 잘 것 같은 사람은?',
-];
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) =>
@@ -254,6 +246,7 @@ function renderState(forceScroll) {
   renderHostActions();
   renderMessages(forceScroll);
   renderPanel();
+  renderInputBar();
   const typing = state.typingNames || [];
   const line = $('typingLine');
   if (typing.length) {
@@ -433,28 +426,6 @@ function renderMessages(forceScroll) {
 function renderPanel() {
   const panel = $('actionPanel');
   const myId = state.meId;
-  if (state.phase === 'question' && state.currentAskerId === myId) {
-    panel.hidden = false;
-    panel.innerHTML = `
-      <div class="panel-title">🎤 내 질문 차례예요</div>
-      <div class="panel-question">질문을 던져 주세요</div>
-      <div class="suggest-chips">${SUGGESTIONS.map((s) => `<button type="button" class="suggest-chip">${esc(s)}</button>`).join('')}</div>
-      <div class="question-row">
-        <input id="questionInput" type="text" maxlength="120" placeholder="예: 돈을 가장 잘 모을 것 같은 사람은?" enterkeyhint="send">
-        <button class="btn sky" id="askBtn">질문하기</button>
-      </div>`;
-    panel.querySelectorAll('.suggest-chip').forEach((chip) => {
-      chip.addEventListener('click', () => { $('questionInput').value = chip.textContent; $('questionInput').focus(); });
-    });
-    const submit = () => {
-      const text = $('questionInput').value.trim();
-      if (!text) { toast('질문을 입력해 주세요.'); return; }
-      sendAction('question', { text }).catch(() => {});
-    };
-    $('askBtn').addEventListener('click', submit);
-    $('questionInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
-    return;
-  }
   if (state.phase === 'select') {
     panel.hidden = false;
     const myVote = state.myVote;
@@ -502,11 +473,52 @@ function renderPanel() {
   if (state.phase !== 'select') localVoteTarget = null;
 }
 
+/* ---------------- 입력창 모드 ---------------- */
+// 입력창은 하나만 쓴다. 질문 차례인 사람은 이 입력창으로 질문을 던지고,
+// 나머지 사람은 질문이 나올 때까지 채팅이 막힌다.
+function isAsker() {
+  return state && state.phase === 'question' && state.currentAskerId === state.meId;
+}
+function renderInputBar() {
+  const input = $('chatInput');
+  const sendBtn = $('sendBtn');
+  if (!input || !state) return;
+  if (state.phase === 'question' && isAsker()) {
+    input.disabled = false;
+    input.maxLength = 120;
+    input.placeholder = '🎤 질문을 입력하세요';
+    sendBtn.disabled = false;
+    sendBtn.textContent = '질문하기';
+    input.classList.add('question-mode');
+  } else if (state.phase === 'question') {
+    const asker = playerById(state.currentAskerId);
+    input.disabled = true;
+    input.placeholder = asker ? `${asker.nickname}님이 질문 중이에요…` : '질문 차례를 기다려 주세요…';
+    sendBtn.disabled = true;
+    sendBtn.textContent = '전송';
+    input.classList.remove('question-mode');
+  } else {
+    input.disabled = false;
+    input.maxLength = 300;
+    input.placeholder = '메시지를 입력하세요';
+    sendBtn.disabled = false;
+    sendBtn.textContent = '전송';
+    input.classList.remove('question-mode');
+  }
+}
+
 /* ---------------- 채팅 입력 ---------------- */
 function sendChat() {
   const input = $('chatInput');
   const text = input.value.trim();
   if (!text) return;
+  if (state && state.phase === 'question') {
+    if (!isAsker()) return; // 질문 시간에는 채팅 막힘
+    input.value = '';
+    setTyping(false);
+    sendAction('question', { text }).catch(() => { input.value = text; });
+    return;
+  }
   input.value = '';
   setTyping(false);
   const pc = { text, ts: Date.now() };

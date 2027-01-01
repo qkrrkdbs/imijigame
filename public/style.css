@@ -219,16 +219,6 @@ input { font-family: inherit; font-size: 16px; } /* iOS 자동 확대 방지 */
 }
 .panel-btn { width: 100%; margin-top: 12px; }
 .panel-note { text-align: center; color: #5b7d94; font-size: 13px; margin: 9px 0 0; }
-.suggest-chips { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-bottom: 10px; }
-.suggest-chip {
-  background: #eef7fd; border: 1.5px solid #cfe9f7; border-radius: 999px; padding: 8px 13px;
-  font-size: 13.5px; font-weight: 700; color: #0b4a73; min-height: 38px;
-}
-.question-row { display: flex; gap: 8px; }
-.question-row input {
-  flex: 1; padding: 12px 14px; border: 2px solid #cfe9f7; border-radius: 14px; outline: none; min-width: 0;
-}
-.question-row input:focus { border-color: #7cc6fe; }
 .change-avatar-row { display: flex; gap: 8px; justify-content: space-between; margin-top: 10px; }
 
 .inputbar {
@@ -247,6 +237,8 @@ input { font-family: inherit; font-size: 16px; } /* iOS 자동 확대 방지 */
   padding: 0 22px; height: 46px; font-size: 15.5px; flex: none;
 }
 .send-btn:disabled { opacity: .45; }
+#chatInput:disabled { color: #7a97ab; }
+#chatInput.question-mode { background: #fff7e0; box-shadow: inset 0 0 0 2px #ffd43b; }
 .quick-menu {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: 78px; width: min(440px, calc(100vw - 24px));
   background: #fff; border-radius: 18px; box-shadow: 0 10px 34px rgba(20,70,110,.28); padding: 8px; z-index: 40;

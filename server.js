@@ -403,6 +403,7 @@ function handleAction(room, me, body) {
       break;
     }
     case 'chat': {
+      if (room.phase === 'question') throw httpError(409, '질문 시간에는 채팅할 수 없어요.');
       const text = cleanText(body.text, 300);
       if (!text) throw httpError(400, '메시지를 입력해 주세요.');
       const now = Date.now();
